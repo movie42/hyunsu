@@ -12,11 +12,6 @@ export function Nav() {
 						</a>
 					</li>
 					<li className={styles.item}>
-						<a className={styles.link} href="/posts/movie">
-							영화
-						</a>
-					</li>
-					<li className={styles.item}>
 						<a className={styles.link} href="/posts/etc">
 							ETC
 						</a>

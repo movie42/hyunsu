@@ -5,7 +5,7 @@ import dayjs from 'dayjs';
 
 const POST_PATH = path.join(process.cwd(), 'src/content/markdown-pages');
 
-export type Category = 'etc' | 'movie' | 'programming';
+export type Category = 'etc' | 'programming';
 
 export interface PostMatter {
 	title: string;
@@ -51,7 +51,6 @@ function globMdx(dir: string): string[] {
 
 export function getCategory(tags: string[]): Category {
 	if (tags.includes('etc')) return 'etc';
-	if (tags.includes('movie')) return 'movie';
 	return 'programming';
 }
 
@@ -116,7 +115,6 @@ export function generateUrl({
 }): string {
 	if (!tags) return '404';
 	if (tags.includes('etc')) return `${baseUrl}/etc/${slug}`;
-	if (tags.includes('movie')) return `${baseUrl}/movie/${slug}`;
 	return `${baseUrl}/programming/${slug}`;
 }
 
