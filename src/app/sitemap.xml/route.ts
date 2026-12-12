@@ -40,10 +40,6 @@ export function GET() {
 		<loc>${escapeXml(`${SITE_URL}/posts/etc`)}</loc>
 		<lastmod>${today}</lastmod>
 	</url>
-	<url>
-		<loc>${escapeXml(`${SITE_URL}/posts/movie`)}</loc>
-		<lastmod>${today}</lastmod>
-	</url>
 	${urls}
 </urlset>`;
 

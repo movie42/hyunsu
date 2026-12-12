@@ -124,7 +124,7 @@ export default config({
 				date: fields.date({ label: '날짜', validation: { isRequired: true } }),
 				tags: fields.array(fields.text({ label: '태그' }), {
 					label: '태그',
-					description: 'etc 태그는 /posts/etc, movie 태그는 /posts/movie, 그 밖은 /posts/programming 으로 가요.',
+					description: 'etc 태그는 /posts/etc, 그 밖은 /posts/programming 으로 가요.',
 					itemLabel: (props) => props.value
 				}),
 				description: fields.text({ label: '설명', multiline: true }),

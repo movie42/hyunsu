@@ -47,7 +47,6 @@ draft: false # true hides the post from lists, RSS and sitemap; the page still b
 `src/app/(site)/` holds the blog pages and their layout (header, `globals.css`); `src/app/keystatic/` has no blog chrome. Posts route by tags (`generateUrl()` in `src/lib/server/posts.ts`):
 
 - Tags include "etc" → `/posts/etc/[slug]`
-- Tags include "movie" → `/posts/movie/[slug]`
 - Everything else → `/posts/programming/[slug]`
 
 ### Styling
