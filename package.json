@@ -13,6 +13,8 @@
 	"dependencies": {
 		"@mdx-js/mdx": "^3.1.1",
 		"@mdx-js/react": "^3.1.1",
+		"@neon/config": "^1.19.0",
+		"@neon/env": "^2.1.32",
 		"aws4fetch": "^1.0.20",
 		"d3-force": "^3.0.1",
 		"dayjs": "^1.11.19",

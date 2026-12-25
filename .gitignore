@@ -26,3 +26,4 @@ Thumbs.db
 
 # Garden local data (database and files when no cloud keys are set)
 /.garden/
+.neon

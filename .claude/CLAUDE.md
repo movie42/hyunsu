@@ -32,6 +32,7 @@ Next.js 16 App Router site with React 19 and TypeScript. The site is a digital g
 - Database: Postgres (Neon) when `DATABASE_URL` is set. Without it, development uses PGlite in `.garden/database`, which only one process can open: stop the dev server before running the import script. Tables are created on first use (`repository.ts`).
 - Files: Cloudflare R2 when `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` are set, otherwise `.garden/files` in development. The browser uploads straight to R2 through a signed address, so the bucket needs a CORS rule that allows `PUT` from the site.
 - Production needs all of the variables above.
+- The Neon project is `digital-garden` in Singapore, linked through `neon.ts` and `.neon`. `vercel.json` runs the server in the same region. `.env` holds the production database and bucket, so **the dev server also writes to the live garden**. For throwaway work, run it with `DATABASE_URL` and the `R2_*` variables empty, which falls back to `.garden`.
 
 ### Visit Statistics
 
