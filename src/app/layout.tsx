@@ -1,5 +1,7 @@
-import type { Metadata } from 'next';
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
+import type { Metadata, Viewport } from 'next';
+import { GardenHeader } from '@/components/garden/GardenHeader';
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, THEME_COLOR } from '@/lib/site';
+import './globals.css';
 
 export const metadata: Metadata = {
 	metadataBase: new URL(SITE_URL),
@@ -8,8 +10,11 @@ export const metadata: Metadata = {
 		template: `%s | ${SITE_NAME}`
 	},
 	description: SITE_DESCRIPTION,
+	applicationName: SITE_NAME,
+	appleWebApp: { title: SITE_NAME },
 	icons: {
-		icon: '/favicon.png'
+		icon: '/favicon.png',
+		apple: '/favicon.png'
 	},
 	alternates: {
 		canonical: '/',
@@ -24,13 +29,17 @@ export const metadata: Metadata = {
 		siteName: SITE_NAME,
 		title: SITE_NAME,
 		description: SITE_DESCRIPTION
-	}
+	},
+	twitter: { card: 'summary', title: SITE_NAME, description: SITE_DESCRIPTION }
 };
+
+export const viewport: Viewport = { themeColor: THEME_COLOR };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
 	return (
 		<html lang="ko">
 			<body>
+				<GardenHeader />
 				{children}
 			</body>
 		</html>

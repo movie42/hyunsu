@@ -1,0 +1,7 @@
+.home { display: grid; grid-template-columns: 20rem minmax(0, 1fr); gap: 6.4rem; max-width: 104rem; margin-inline: auto; padding: 4rem 2.4rem 9.6rem; color: var(--color-basic); }
+.head { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.6rem; margin-bottom: 1.6rem; font-size: 1.4rem; }
+.head h1 { font-size: 2.4rem; font-weight: 700; }
+.head a { color: var(--color-hl); }
+.head input { width: 24rem; max-width: 100%; margin-left: auto; padding: 0.6rem 1.2rem; background: var(--color-fill); border-radius: 0.6rem; font-size: 1.5rem; }
+.empty { padding: 2rem 0; font-size: 1.5rem; color: var(--color-soft); }
+@media (max-width: 860px) { .home { grid-template-columns: minmax(0, 1fr); gap: 2.4rem; padding: 2.4rem 1.6rem 6.4rem; } .head input { width: 100%; margin-left: 0; } }

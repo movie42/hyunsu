@@ -1,7 +1,8 @@
 import { SITE_URL } from '@/lib/site';
-import { generateUrl, getAllPosts } from '@/lib/server/posts';
+import { getNoteHref } from '@/components/garden/noteText';
+import { loadPublicGarden } from '@/lib/server/garden/visible';
 
-export const dynamic = 'force-static';
+export const dynamic = 'force-dynamic';
 
 function escapeXml(value: string): string {
 	return value
@@ -12,16 +13,16 @@ function escapeXml(value: string): string {
 		.replaceAll("'", '&apos;');
 }
 
-export function GET() {
-	const posts = getAllPosts();
+export async function GET() {
+	const notes = (await loadPublicGarden()).notes.filter((note) => note.published);
 	const today = new Date().toISOString().split('T')[0];
-	const urls = posts
-		.map((post) => {
-			const url = `${SITE_URL}${generateUrl({ tags: post.tags, slug: post.slug })}`;
+	const urls = notes
+		.map((note) => {
+			const url = `${SITE_URL}${getNoteHref(note.id)}`;
 			return `
 	<url>
 		<loc>${escapeXml(url)}</loc>
-		<lastmod>${post.date}</lastmod>
+		<lastmod>${note.updatedAt}</lastmod>
 	</url>`;
 		})
 		.join('');
@@ -33,11 +34,7 @@ export function GET() {
 		<lastmod>${today}</lastmod>
 	</url>
 	<url>
-		<loc>${escapeXml(`${SITE_URL}/posts/programming`)}</loc>
-		<lastmod>${today}</lastmod>
-	</url>
-	<url>
-		<loc>${escapeXml(`${SITE_URL}/posts/etc`)}</loc>
+		<loc>${escapeXml(`${SITE_URL}/graph`)}</loc>
 		<lastmod>${today}</lastmod>
 	</url>
 	${urls}

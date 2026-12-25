@@ -7,6 +7,14 @@
 !/editor/diagrams/
 !/editor/verify/
 /editor/diagrams/.receipts/
+/garden/index.html
+/garden/*/
+!/garden/tasks/
+!/garden/images/
+!/garden/diagrams/
+!/garden/verify/
+/garden/diagrams/.receipts/
 /features/*/index.html
 *.md.html
+/flow-search.js
 # flow:end

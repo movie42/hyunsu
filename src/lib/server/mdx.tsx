@@ -5,7 +5,11 @@ import rehypeSlug from 'rehype-slug';
 import remarkGfm from 'remark-gfm';
 import { codeToHtml } from 'shiki';
 import { mdxComponents } from '@/mdx-components';
+import type { GardenFile } from '@/lib/garden/types';
+import { SourceView } from '@/components/garden/SourceView';
+import { codeTheme } from './codeTheme';
 import { remarkFootnote } from './remark-footnote';
+import { remarkSource } from './remark-source';
 
 const SUPPORTED_LANGUAGE_ALIASES: Record<string, string> = {
 	'choose-workspace.js': 'js',
@@ -44,10 +48,10 @@ function getLanguage(codeNode: HastNode): string {
 
 async function highlight(code: string, lang: string): Promise<HastNode> {
 	try {
-		const html = await codeToHtml(code, { lang, theme: 'github-light' });
+		const html = await codeToHtml(code, { lang, theme: codeTheme });
 		return fromHtml(html, { fragment: true }).children[0] as HastNode;
 	} catch {
-		const html = await codeToHtml(code, { lang: 'text', theme: 'github-light' });
+		const html = await codeToHtml(code, { lang: 'text', theme: codeTheme });
 		return fromHtml(html, { fragment: true }).children[0] as HastNode;
 	}
 }
@@ -73,13 +77,17 @@ function rehypeShiki() {
 	};
 }
 
-export async function renderMdx(source: string) {
+export async function renderMdx(source: string, { format, files }: { format: 'md' | 'mdx'; files: GardenFile[] }) {
 	const { default: MDXContent } = await evaluate(source, {
 		...runtime,
+		format,
 		baseUrl: import.meta.url,
-		remarkPlugins: [remarkGfm, remarkFootnote],
+		remarkPlugins: [remarkGfm, remarkFootnote, remarkSource],
 		rehypePlugins: [rehypeSlug, rehypeShiki]
 	});
+	const gardensource = ({ address }: { address: string }) => (
+		<SourceView source={address} title="" file={files.find((file) => address === `file:${file.id}`)} />
+	);
 
-	return <MDXContent components={mdxComponents} />;
+	return <MDXContent components={{ ...mdxComponents, gardensource }} />;
 }

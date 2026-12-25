@@ -1,0 +1,17 @@
+.chart { font-size: 1.3rem; color: var(--color-soft); }
+.most { display: block; border-bottom: 1px solid var(--color-line); }
+.bars { display: flex; gap: 2px; height: 18rem; border-bottom: 1px solid var(--color-soft); }
+.bars li { position: relative; display: flex; flex: 1; align-items: flex-end; justify-content: center; min-width: 0; outline: 0; }
+.bars li:hover, .bars li:focus-visible { background: var(--color-hl-bg); }
+.bar { width: 100%; max-width: 2.4rem; border-radius: 4px 4px 0 0; background: var(--color-hl2); }
+.tip { position: absolute; z-index: 5; top: 0.8rem; display: none; padding: 0.8rem 1.2rem; box-shadow: 0 4px 20px rgb(0 77 54 / 0.18); border-radius: 0.6rem; white-space: nowrap; background: var(--color-white); pointer-events: none; }
+.tip strong { display: block; font-size: 1.5rem; color: var(--color-basic); }
+.bars li[data-side='left'] .tip { left: 0; }
+.bars li[data-side='right'] .tip { right: 0; }
+.bars li:hover .tip, .bars li:focus-visible .tip { display: block; }
+.axis { display: flex; justify-content: space-between; padding-top: 0.6rem; }
+.table { margin-top: 1.6rem; }
+.table summary { color: var(--color-soft); cursor: pointer; }
+.table table { width: 100%; max-width: 40rem; margin-top: 0.8rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.table th, .table td { padding: 0.4rem 0; border-bottom: 1px solid var(--color-line); font-weight: 400; text-align: right; }
+.table th:first-child { text-align: left; }

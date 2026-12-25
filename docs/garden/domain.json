@@ -1,0 +1,10 @@
+{
+  "title": "디지털 가든",
+  "kind": "screens",
+  "figma": "",
+  "nodes": [],
+  "paths": [
+    "src/app/garden"
+  ],
+  "links": []
+}

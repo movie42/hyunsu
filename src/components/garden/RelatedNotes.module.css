@@ -1,0 +1,4 @@
+.related { padding: 2.4rem 2rem; font-size: 1.4rem; line-height: 1.6; color: var(--color-soft); }
+.related h2 { margin-bottom: 1.2rem; font-size: 1.7rem; font-weight: 700; color: var(--color-basic); }
+.related section + section { margin-top: 2.8rem; }
+.more { display: inline-block; padding-top: 0.8rem; }
