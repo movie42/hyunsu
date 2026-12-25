@@ -1,0 +1,21 @@
+.page { display: grid; gap: 4.8rem; max-width: 96rem; margin-inline: auto; padding: 4rem 2.4rem 9.6rem; font-size: 1.5rem; line-height: 1.6; color: var(--color-basic); }
+.page > * { min-width: 0; }
+.page h2 { margin-bottom: 1.2rem; font-size: 1.8rem; font-weight: 700; }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.head h1 { font-size: 2.4rem; font-weight: 700; }
+.head nav { display: flex; gap: 0.4rem; }
+.head nav a { padding: 0.4rem 1.2rem; border-radius: 0.6rem; }
+.head nav a[aria-current] { font-weight: 700; color: var(--color-hl); }
+.totals { display: flex; gap: 6.4rem; }
+.totals dt { color: var(--color-soft); }
+.totals dd { font-size: 4rem; font-weight: 700; line-height: 1.2; }
+.counts li { display: flex; justify-content: space-between; gap: 2rem; padding: 0.8rem 0; border-bottom: 1px solid var(--color-line); }
+.counts li > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.counts li > :last-child { font-variant-numeric: tabular-nums; }
+.notes { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.notes th, .notes td { padding: 0.8rem 0 0.8rem 2.4rem; border-bottom: 1px solid var(--color-line); font-weight: 400; text-align: right; white-space: nowrap; }
+.notes th:first-child { width: 100%; padding-left: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.notes thead { color: var(--color-soft); }
+.head nav a:hover:not([aria-current]), .notes a:hover { color: var(--color-hover); }
+.lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 32rem), 1fr)); gap: 4rem 6.4rem; }
+.empty { color: var(--color-soft); }

@@ -1,7 +1,8 @@
 import { FEED_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
-import { generateUrl, getAllPosts } from '@/lib/server/posts';
+import { getNoteHref, getTitle } from '@/components/garden/noteText';
+import { loadPublicGarden } from '@/lib/server/garden/visible';
 
-export const dynamic = 'force-static';
+export const dynamic = 'force-dynamic';
 
 function escapeXml(value: string): string {
 	return value
@@ -16,20 +17,18 @@ function cdata(value: string): string {
 	return `<![CDATA[${value.replaceAll(']]>', ']]]]><![CDATA[>')}]]>`;
 }
 
-export function GET() {
-	const posts = getAllPosts();
-	const items = posts
-		.map((post) => {
-			const url = `${SITE_URL}${generateUrl({ tags: post.tags, slug: post.slug })}`;
-			const description = post.description || `${post.content.slice(0, 100)}...`;
+export async function GET() {
+	const notes = (await loadPublicGarden()).notes.filter((note) => note.published);
+	const items = notes
+		.map((note) => {
+			const url = `${SITE_URL}${getNoteHref(note.id)}`;
 
 			return `
 		<item>
-			<title>${cdata(post.title)}</title>
-			<description>${cdata(description)}</description>
+			<title>${cdata(getTitle(note))}</title>
 			<link>${escapeXml(url)}</link>
 			<guid>${escapeXml(url)}</guid>
-			<pubDate>${new Date(post.date).toUTCString()}</pubDate>
+			<pubDate>${new Date(note.createdAt).toUTCString()}</pubDate>
 		</item>`;
 		})
 		.join('');

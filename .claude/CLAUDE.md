@@ -5,58 +5,74 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-bun dev                          # Dev server (next dev); /keystatic edits files locally
+bun dev                          # Dev server (next dev)
 bun run build                    # Production build (next build)
-bun run start                    # Serve the production build
 bun run check                    # tsc --noEmit
-node scripts/compare-mdx.mjs [ref]  # Compare every post's parsed MDX tree and frontmatter with a git ref (default HEAD)
+bun test src scripts             # Unit tests
+bun scripts/import-posts.ts      # Copy the published .mdx posts into the database (skips posts already there)
 ```
 
 ## Architecture
 
-Next.js 16 App Router blog with React 19, TypeScript, Tailwind CSS 4, and MDX content rendered at build time. Posts are written either in the Keystatic editor at `/keystatic` or directly as files.
+Next.js 16 App Router site with React 19 and TypeScript. The site is a digital garden: every page is a note, and notes are linked to each other.
 
-### Content Pipeline
+### Notes and Links
 
-Posts are `.mdx` files in `src/content/markdown-pages/[topic]/` with frontmatter:
+- Types: `src/lib/garden/types.ts`. A note is a `doc` (text), a `canvas` (free sheet of text, images, videos, links and files) or an `interest` (a note other notes gather around).
+- There is one way to connect notes: the field under the title (`TieField`). Words in the text never create links. The weight of an interest is its number of links (`rankInterests()` in `src/lib/garden/links.ts`).
+- An `interest` is shown to people as a tag (태그). Tags are flat, with no groups above them. Every note needs at least one tag before it can be published. `getTags()` orders them by number of notes, never by date.
+- `scripts/tags.ts` gives each imported post three tags, all words the post itself uses (`scripts/tags.test.ts` checks this), and says which posts stay private. The import script reads it, not the `tags` in the frontmatter.
+- New notes are private. `toPublicGarden()` decides what visitors see: published notes and the interests those notes use. A file opens to visitors only while a published note uses it.
+- Routes: `/` (tags in a sidebar, the notes of the chosen one, `/?tag=<id>`), `/notes/[id]`, `/graph`, `/stats` (owner only). `/posts/[category]/[slug]` redirects old blog addresses to `/notes/[slug]`.
+- `src/content/markdown-pages/` holds the original posts. The site does not read them; `scripts/import-posts.ts` copied them into the database, where they have the `mdx` format and can use the components in `src/mdx-components.tsx`. Notes written on the site use the `md` format.
 
-```yaml
-title: Post Title
-date: 2026-11-21
-tags:
-  - react
-draft: false # true hides the post from lists, RSS and sitemap; the page still builds with noindex
-```
+### Storage
 
-- Loader: `src/lib/server/posts.ts`. `getAllPosts()` returns published posts only; `getAllPostsIncludingDrafts()` and `getPostByCategoryAndSlug()` include drafts.
-- The URL slug is the file name without the topic folder. `sourcePath` (`topic/file`) is what Keystatic calls the slug.
-- MDX rendering: `src/lib/server/mdx.tsx` (`@mdx-js/mdx` evaluate + remark-gfm + rehype-slug + Shiki).
-- MDX components available in posts: `src/mdx-components.tsx`. Every component there must also be registered in `keystatic.config.ts` (`postComponents`), or the editor cannot open posts that use it. `Footnote` is the one entry in `postComponents` without a matching component (see Keystatic Editor).
+- Server code: `src/lib/server/garden/`. API routes: `src/app/api/`.
+- Database: Postgres (Neon) when `DATABASE_URL` is set. Without it, development uses PGlite in `.garden/database`, which only one process can open: stop the dev server before running the import script. Tables are created on first use (`repository.ts`).
+- Files: Cloudflare R2 when `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` are set, otherwise `.garden/files` in development. The browser uploads straight to R2 through a signed address, so the bucket needs a CORS rule that allows `PUT` from the site.
+- Production needs all of the variables above.
 
-### Keystatic Editor
+### Visit Statistics
 
-- Config: `keystatic.config.ts`. Admin UI: `src/app/keystatic/`. API: `src/app/api/keystatic/[...params]/route.ts`.
-- Storage is `local` under `next dev` and `github` (`movie42/hyunsu`) in production. `NEXT_PUBLIC_KEYSTATIC_STORAGE=github bun dev` runs dev against GitHub (needed once to create the GitHub App). Saving in production commits to the repository and Vercel redeploys.
-- Production needs `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET`, `NEXT_PUBLIC_KEYSTATIC_GITHUB_APP_SLUG`. Without the first three the API route answers 404 so the build still passes.
-- The preview button opens `/api/preview?branch=<branch>&slug=<topic>/<file>` (`src/app/api/preview/route.ts`). When the entry's branch is not the deployed branch (`VERCEL_GIT_COMMIT_REF`), it redirects to that branch's Vercel deployment (`hyunsu-git-<branch>-movie42s-projects.vercel.app`); otherwise it stays on the same origin. `/preview/<topic>/<file>` then redirects to the post's category URL. A post saved on a branch is visible only after that branch's deployment finishes.
-- Keystatic rewrites a file in its own format on save and cannot represent: GFM footnotes (`[^1]`), task lists, table column alignment, and raw HTML elements (`<img>`, `<a>`, `<div>`, `<details>` ...). Posts using these must be edited as files, not in the editor.
-- Footnotes in editor-friendly form are `<Footnote note="...">anchor text</Footnote>` (a Keystatic mark: select text, press the footnote button, enter the note; the number renders right after the anchor text). `src/lib/server/remark-footnote.ts` turns them into GFM footnote nodes at build time, so they render exactly like `[^1]` (numbering is shared when both appear in one post). The note is parsed as GFM markdown, so URLs become links; an optional `link` attribute instead links the whole note text. A `Footnote` with an empty or missing note renders as plain text (the editor flags it with "출처 입력 필요"). There is no React component for it in `src/mdx-components.tsx`.
+- `VisitReporter` is rendered for visitors only and posts each opened page to `/api/visits`. The `visits` table has one row per person, page and day (Korean time), so opening a page again does not count.
+- Never store the IP address. `readVisitor()` in `visits.ts` turns it into a hash that changes every day, and keeps only the country, the referring site's name, the device kind and the browser.
+- Development always counts as the owner, so nothing is recorded there.
 
-### Routing & Categories
+### Canvas
 
-`src/app/(site)/` holds the blog pages and their layout (header, `globals.css`); `src/app/keystatic/` has no blog chrome. Posts route by tags (`generateUrl()` in `src/lib/server/posts.ts`):
+- While an item or the sheet moves, `CanvasSheet` writes to the DOM directly and React does not render. The note changes once, when the pointer is released. Keep it that way: rendering on every pointer move made the canvas lag.
 
-- Tags include "etc" → `/posts/etc/[slug]`
-- Everything else → `/posts/programming/[slug]`
+### Comments
+
+- Comments are discussions of the GitHub repository `movie42/hyunsu`, shown by Giscus (`Comments.tsx`). `getThread()` in `src/lib/garden/comments.ts` picks the discussion: six posts keep the one titled with their old address, every other note uses `notes/<id>`.
+- Private notes and interests have no comments, because a discussion is public.
+
+### Graph
+
+- The graph is drawn on one `<canvas>` (`drawGraph.ts`). Positions, view and fading live in refs, so moving, zooming and dragging never render React. Names are drawn once into small images and reused; drawing text at a new size on every frame made zooming slow.
+- The drawing has no elements to focus. A visually hidden list of buttons in `GardenGraph` serves keyboards and screen readers.
+
+### Sign-in
+
+- Only the GitHub account in `OWNER_LOGIN` (`owner.ts`) can write. Sign in at `/api/login`. Development needs no sign-in.
+- It uses the GitHub App made for the former Keystatic editor, so the keys keep their names: `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET`. The app must list `<site>/api/login/callback` as a callback URL.
+- Every write route must call `canWrite()` first.
+
+### Footnotes
+
+- `<Footnote note="...">anchor text</Footnote>` in an `mdx` note is turned into a GFM footnote at build time by `src/lib/server/remark-footnote.ts`.
 
 ### Styling
 
 - Tailwind CSS 4 with `@tailwindcss/typography`; global styles in `src/app/globals.css`.
 - Do not write Tailwind utilities inline in component markup (`class="..."`). Use a per-component `*.module.css` and reference meaningful class names only, so styles stay easy to debug and maintain.
 
+- The site is black on white with one color, the deep dark green `#004d36`, and light tints of it (`--color-*` tokens in `globals.css`). Orange marks only canvases in the graph. Do not use blue, gray, pink or purple: the owner rejected them. Show the active item of a menu by its text color, never by a background. Hover also changes only the text color, to the lighter `--color-hover`. Do not draw outlines around buttons and inputs. Code blocks are white with a black outline, and their variables, functions and types keep the owner's VS Code colors (`src/lib/server/codeTheme.ts`).
+
 ### Components
 
-React components in `src/components/`, each with its own `*.module.css`: `Header`, `Nav`, `PostCard`, `PostContent`, `TOC`, `Giscus` (GitHub Discussions comments), `Section`, and the MDX components `Quotation`, `ImageComment`, `Tabs`, `Canvas`, `BezierCasteljau`, `EasingShowcase`, `YouTube`. `Footnote` is also an MDX element but is handled by a remark plugin, not a component.
+Garden screens are in `src/components/garden/`. The other components in `src/components/` are used inside imported posts. Each has its own `*.module.css`.
 
 ### Aliases
 
@@ -64,7 +80,7 @@ React components in `src/components/`, each with its own `*.module.css`: `Header
 
 ### Deployment
 
-Vercel. Pages are statically generated; only `/keystatic` and `/api/keystatic` are dynamic.
+Vercel. Every page is rendered per request, because what it shows depends on who is looking.
 
 ## Planning Rules
 
